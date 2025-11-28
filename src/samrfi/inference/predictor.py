@@ -13,6 +13,7 @@ from transformers import Sam2Processor, Sam2Model
 from torch.utils.data import DataLoader
 
 from samrfi.data import MSLoader, Preprocessor, SAMDataset, AdaptivePatcher, check_ms_compatibility
+from samrfi.utils import get_device
 
 
 class RFIPredictor:
@@ -29,18 +30,18 @@ class RFIPredictor:
         >>> flags = predictor.predict_iterative('observation.ms', num_iterations=3)
     """
 
-    def __init__(self, model_path, sam_checkpoint="large", device="cuda", batch_size=4):
+    def __init__(self, model_path, sam_checkpoint="large", device=None, batch_size=4):
         """
         Initialize predictor.
 
         Args:
             model_path: Path to trained model checkpoint (.pth)
             sam_checkpoint: SAM2 checkpoint size (tiny, small, base_plus, large)
-            device: Compute device ('cuda' or 'cpu')
+            device: Compute device ('cuda', 'mps', 'cpu', or None for auto-detection)
             batch_size: Batch size for inference
         """
         self.model_path = Path(model_path)
-        self.device = device
+        self.device = get_device(device)
         self.batch_size = batch_size
 
         # Map checkpoint names to HuggingFace model names

@@ -25,7 +25,7 @@ class RFIModels:
     def __init__(
         self,
         radiorfi_instance,
-        device="cuda",
+        device=None,
     ):
 
         self.RadioRFI = radiorfi_instance
@@ -44,7 +44,7 @@ class RFIModels:
         self.sam_type = None
         self.sam2_cfg = None
         self.sam2_ckpt = None
-        self.device = device
+        self.device = get_device(device)
 
     def run_sam(self, remove_largest=True, pad_width=50):
 

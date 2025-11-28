@@ -32,8 +32,8 @@ from .utilities import *
 
 class RFITraining:
 
-    def __init__(self, rfidataset_instance, device="cuda", dir_path=None):
-        self.device = device
+    def __init__(self, rfidataset_instance, device=None, dir_path=None):
+        self.device = get_device(device)
         self.RFIDataset = rfidataset_instance
 
         if dir_path:
@@ -375,7 +375,7 @@ class RFITraining:
                         low_res_masks, predictor._orig_hw[-1]
                     )
 
-                    gt_mask = ground_truth_mask.cuda()
+                    gt_mask = ground_truth_mask.to(self.device)
                     prd_mask = torch.sigmoid(prd_masks[:, 0])
                     prd_mask = prd_mask.squeeze(0)
 

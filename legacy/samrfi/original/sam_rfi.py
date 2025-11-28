@@ -16,13 +16,17 @@ import os
 from tqdm import tqdm
 from scipy import stats
 
+from ..utilities import get_device
+
 
 ### TODOList
 # add create residuals function
 
 
 class SamRFI:
-    def __init__(self, vis=False, time_int=2000, points=2000, device="cuda", dir_path=None):
+    def __init__(self, vis=False, time_int=2000, points=2000, device=None, dir_path=None):
+        self.device = get_device(device)
+
         self.rfi_table = pd.DataFrame(
             columns=[
                 "rfi_type",
@@ -53,7 +57,7 @@ class SamRFI:
         # model_type = "vit_l"
 
         # sam = sam_model_registry[model_type](checkpoint=sam_checkpoint)
-        # sam.to(device=device)
+        # sam.to(device=self.device)
 
         # self.mask_generator = SamAutomaticMaskGenerator(sam)
         # self.predictor = SamPredictor(sam)
@@ -70,7 +74,7 @@ class SamRFI:
         # model_type = "vit_l"
 
         sam = sam_model_registry[model_type](checkpoint=sam_checkpoint)
-        sam.to(device=device)
+        sam.to(device=self.device)
 
         self.mask_generator = SamAutomaticMaskGenerator(sam)
         self.predictor = SamPredictor(sam)

@@ -23,6 +23,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from samrfi.data import SAMDataset
+from samrfi.utils import get_device, supports_amp
 
 # Get logger (configured by parent script or defaults to console if standalone)
 logger = logging.getLogger(__name__)
@@ -59,16 +60,16 @@ class SAM2Trainer:
     Simple, clean implementation that mirrors working SAM1 code.
     """
 
-    def __init__(self, rfidataset_instance, device="cuda", dir_path=None):
+    def __init__(self, rfidataset_instance, device=None, dir_path=None):
         """
         Initialize SAM2 trainer
 
         Args:
             rfidataset_instance: RFIDataset instance with .dataset attribute
-            device: 'cuda' or 'cpu'
+            device: 'cuda', 'mps', 'cpu', or None for auto-detection
             dir_path: Directory to save models (default: ./samrfi_data)
         """
-        self.device = device
+        self.device = get_device(device)
         self.RFIDataset = rfidataset_instance
 
         # Setup output directory
@@ -314,7 +315,8 @@ class SAM2Trainer:
 
                 # Clear CUDA cache periodically to prevent fragmentation
                 if cuda_cache_clear_interval > 0 and batch_idx % cuda_cache_clear_interval == 0:
-                    torch.cuda.empty_cache()
+                    if self.device == 'cuda':
+                        torch.cuda.empty_cache()
 
                 # Log progress
                 if batch_idx % log_interval == 0 or batch_idx == total_batches:
@@ -366,7 +368,8 @@ class SAM2Trainer:
 
                         # Clear CUDA cache periodically
                         if cuda_cache_clear_interval > 0 and batch_idx % cuda_cache_clear_interval == 0:
-                            torch.cuda.empty_cache()
+                            if self.device == 'cuda':
+                                torch.cuda.empty_cache()
 
                         # Log progress
                         if batch_idx % log_interval == 0 or batch_idx == total_val_batches:
@@ -384,7 +387,8 @@ class SAM2Trainer:
 
             # Force garbage collection at end of epoch
             gc.collect()
-            torch.cuda.empty_cache()
+            if self.device == 'cuda':
+                torch.cuda.empty_cache()
 
         self.ave_meanloss = train_losses
         self.val_losses = val_losses if val_losses else None

@@ -1,6 +1,54 @@
 import numpy as np
+import torch
 from patchify import patchify
 from skimage.feature import peak_local_max
+
+
+def get_device(device=None):
+    """
+    Auto-detect and return the best available device.
+
+    Priority order (when auto-detecting):
+        1. CUDA (NVIDIA GPU)
+        2. MPS (Apple Silicon GPU)
+        3. CPU (fallback)
+
+    Args:
+        device: Optional device specification ('cuda', 'mps', 'cpu', or None for auto-detect)
+
+    Returns:
+        str: Device string ('cuda', 'mps', or 'cpu')
+    """
+    if device is None:
+        # Auto-detect best available device
+        if torch.cuda.is_available():
+            device = 'cuda'
+            print(f"Auto-detected device: CUDA (NVIDIA GPU)")
+        elif torch.backends.mps.is_available():
+            device = 'mps'
+            print(f"Auto-detected device: MPS (Apple Silicon GPU)")
+        else:
+            device = 'cpu'
+            print(f"Auto-detected device: CPU")
+    else:
+        # Validate explicitly requested device
+        device = device.lower()
+
+        if device == 'cuda':
+            if not torch.cuda.is_available():
+                print(f"Warning: CUDA requested but not available. Falling back to auto-detection.")
+                return get_device(None)
+        elif device == 'mps':
+            if not torch.backends.mps.is_available():
+                print(f"Warning: MPS requested but not available. Falling back to auto-detection.")
+                return get_device(None)
+        elif device == 'cpu':
+            pass  # CPU always available
+        else:
+            print(f"Warning: Unknown device '{device}'. Falling back to auto-detection.")
+            return get_device(None)
+
+    return device
 
 
 def get_bounding_box(ground_truth_map):
